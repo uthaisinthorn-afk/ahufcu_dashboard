@@ -738,10 +738,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
       <div id="pm-asset-suggest" style="display:none"></div>
     </div>
     <div class="pm-section"><div class="pm-row2">
-      <div><label>ขนาด (BTU/hr)</label><input class="pm-input" id="pm-size-val" type="text" readonly style="opacity:.6"></div>
+      <div><label>ขนาด (BTU/hr) ✏️</label><input class="pm-input" id="pm-size-val" type="text" inputmode="numeric" placeholder="เช่น 9,000" oninput="pmOnSizeInput()"></div>
       <div><label>🔗 เบอร์สายพาน <span style="color:#ff5555">*</span></label><input class="pm-input" id="pm-belt-no" type="text" placeholder="กรอกเบอร์สายพาน"></div>
     </div></div>
-    <div class="pm-section"><label>สถานที่ติดตั้ง</label><input class="pm-input" id="pm-location" type="text" placeholder="ห้อง / บริเวณ"></div>
+    <div class="pm-section"><label>สถานที่ติดตั้ง ✏️ <span style="font-weight:400;font-size:11px;color:#8fa3c0">(แก้ไขได้ถ้าไม่ถูกต้อง)</span></label><input class="pm-input" id="pm-location" type="text" placeholder="ห้อง / บริเวณ"></div>
     <div class="pm-section"><label>📐 ขนาด Filter</label><input class="pm-input" id="pm-filter-size" type="text" placeholder="เช่น 20x20x2 นิ้ว"></div>
     <div class="pm-section"><label>🧽 ชนิด Filter / สายพาน (ลงใบรายละเอียดงานล้างรายเดือน)</label>
       <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px;">
@@ -1443,6 +1443,20 @@ const filterSizeMap = (()=>{try{return JSON.parse(localStorage.getItem('ac_filte
 function saveFilterSizeMap(){try{localStorage.setItem('ac_filtersize',JSON.stringify(filterSizeMap));}catch(e){}}
 const beltNoMap = (()=>{try{return JSON.parse(localStorage.getItem('ac_beltno')||'{}');}catch(e){return {};}})();
 function saveBeltNoMap(){try{localStorage.setItem('ac_beltno',JSON.stringify(beltNoMap));}catch(e){}}
+// สถานที่ติดตั้ง / ขนาด BTU ที่ผู้กรอกแก้ไขในฟอร์ม PM (ทับข้อมูลเดิมของเครื่อง) {id:{location,sizeBtu}}
+const machineEditMap = (()=>{try{return JSON.parse(localStorage.getItem('ac_machine_edit')||'{}');}catch(e){return {};}})();
+function saveMachineEditMap(){try{localStorage.setItem('ac_machine_edit',JSON.stringify(machineEditMap));}catch(e){}}
+function pmParseBtu(v){const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return isFinite(n)&&n>0?n:0;}
+function pmFmtBtu(v){const n=pmParseBtu(v);return n?n.toLocaleString():'';}
+function applyMachineEdits(){
+  RAW.forEach(r=>{const m=machineEditMap[String(r[0]).trim()];if(!m)return;
+    if(m.location)r[4]=m.location;
+    if(m.sizeBtu)r[8]=m.sizeBtu;});
+}
+function pmOnSizeInput(){
+  const n=pmParseBtu(document.getElementById('pm-size-val').value);
+  const el=document.getElementById('pm-model');if(el)el.value=n>=1000?n.toLocaleString()+' BTU/hr':'-';
+}
 const contractorMap = (()=>{try{return JSON.parse(localStorage.getItem('ac_contractor')||'{}');}catch(e){return {};}})();
 function saveContractorMap(){try{localStorage.setItem('ac_contractor',JSON.stringify(contractorMap));}catch(e){}}
 function updateContractorUI(){
@@ -1505,7 +1519,7 @@ function pmSaveDraft(){
     air_before:g('pm-air-before'),air_after:g('pm-air-after'),
     amp_before:g('pm-amp-before'),amp_after:g('pm-amp-after'),
     temp_before:g('pm-temp-before'),temp_after:g('pm-temp-after'),
-    operator:g('pm-operator'),date:g('pm-date'),asset:g('pm-asset'),location:g('pm-location'),
+    operator:g('pm-operator'),date:g('pm-date'),asset:g('pm-asset'),location:g('pm-location'),sizeBtu:g('pm-size-val'),
     assetHas:(document.getElementById('pm-asset-has-yes')&&document.getElementById('pm-asset-has-yes').checked)?'yes':(document.getElementById('pm-asset-has-no')&&document.getElementById('pm-asset-has-no').checked)?'no':'',
     beltNo:g('pm-belt-no'),valve:pmGetValveStatus(),
     filterType:pmGetFilterType(),beltChange:!!(document.getElementById('pm-belt-change')||{}).checked,
@@ -1554,6 +1568,7 @@ function pmApplyDraft(draft){
   if(draft.date){const el=document.getElementById('pm-date');if(el)el.value=draft.date;}
   if(draft.asset){const el=document.getElementById('pm-asset');if(el)el.value=draft.asset;}
   if(draft.location){const el=document.getElementById('pm-location');if(el)el.value=draft.location;}
+  if(draft.sizeBtu){const el=document.getElementById('pm-size-val');if(el){el.value=draft.sizeBtu;pmOnSizeInput();}}
   if(draft.assetHas){
     document.getElementById('pm-asset-has-yes').checked=draft.assetHas==='yes';
     document.getElementById('pm-asset-has-no').checked=draft.assetHas==='no';
@@ -1976,7 +1991,7 @@ function openPMPanel(i){
   document.getElementById('pm-floor-val').value='ชั้น '+r[6];
   document.getElementById('pm-zone-val').value='โซน '+(r[5]||'-');
   document.getElementById('pm-asset').value=r[1]||'';
-  document.getElementById('pm-size-val').value=r[8]?Number(r[8]).toLocaleString()+' BTU/hr':'-';
+  document.getElementById('pm-size-val').value=pmFmtBtu(r[8]);
   document.getElementById('pm-location').value=r[4]||'';
   document.getElementById('pm-filter-size').value=filterSizeMap[r[0]]||'';
   document.getElementById('pm-belt-no').value=beltNoMap[r[0]]||'';
@@ -2146,12 +2161,18 @@ async function miSyncMachineInfo(){
       if(m.filterSize)filterSizeMap[r[0]]=m.filterSize;
       if(m.beltNo)beltNoMap[r[0]]=m.beltNo;
       if(m.filterType)filterTypeMap[r[0]]=m.filterType;
+      const id=String(r[0]).trim();
+      if(m.location){r[4]=m.location;machineEditMap[id]=Object.assign(machineEditMap[id]||{},{location:m.location});}
+      if(m.sizeBtu&&pmParseBtu(m.sizeBtu)){r[8]=pmParseBtu(m.sizeBtu);machineEditMap[id]=Object.assign(machineEditMap[id]||{},{sizeBtu:pmParseBtu(m.sizeBtu)});}
     });
-    saveFilterSizeMap();saveBeltNoMap();saveFilterTypeMap();
+    saveFilterSizeMap();saveBeltNoMap();saveFilterTypeMap();saveMachineEditMap();
     // ค่าที่เคยกรอกไว้เฉพาะในมือถือเครื่องนี้ แต่ยังไม่มีในชีต → ส่งขึ้นไปให้ทุกเครื่องเห็น (ครั้งเดียว)
     const items=[];
-    new Set([...Object.keys(filterSizeMap),...Object.keys(beltNoMap),...Object.keys(filterTypeMap)]).forEach(id=>{
+    new Set([...Object.keys(filterSizeMap),...Object.keys(beltNoMap),...Object.keys(filterTypeMap),...Object.keys(machineEditMap)]).forEach(id=>{
       const m=info[id]||{},it={id};let any=false;
+      const me=machineEditMap[id]||{};
+      if(me.location&&!m.location){it.location=me.location;any=true;}
+      if(me.sizeBtu&&!m.sizeBtu){it.sizeBtu=me.sizeBtu;any=true;}
       if(filterSizeMap[id]&&!m.filterSize){it.filterSize=filterSizeMap[id];any=true;}
       if(beltNoMap[id]&&!m.beltNo){it.beltNo=beltNoMap[id];any=true;}
       if(filterTypeMap[id]&&!m.filterType){it.filterType=filterTypeMap[id];any=true;}
@@ -2334,6 +2355,14 @@ async function pmDoSubmit(){
     const fType=pmGetFilterType();
     if(fType){filterTypeMap[RAW[pmSelIdx][0]]=fType;}
     saveFilterTypeMap();
+    // สถานที่ติดตั้ง / ขนาด BTU ที่แก้ไข → อัปเดตข้อมูลเครื่อง (ช่องว่าง = คงค่าเดิม)
+    const mid0=String(RAW[pmSelIdx][0]).trim();
+    const newLoc=document.getElementById('pm-location').value.trim();
+    const newBtu=pmParseBtu(document.getElementById('pm-size-val').value);
+    const me=machineEditMap[mid0]||{};
+    if(newLoc&&newLoc!==String(RAW[pmSelIdx][4]||'').trim()){RAW[pmSelIdx][4]=newLoc;me.location=newLoc;}
+    if(newBtu&&newBtu!==pmParseBtu(RAW[pmSelIdx][8])){RAW[pmSelIdx][8]=newBtu;me.sizeBtu=newBtu;}
+    if(me.location||me.sizeBtu){machineEditMap[mid0]=me;saveMachineEditMap();}
     if(pmStatus==='ok'){overrides[pmSelIdx]='ok';pmSet.add(pmSelIdx);}
     else if(pmStatus==='broken'){overrides[pmSelIdx]='broken';pmSet.delete(pmSelIdx);}
     else if(pmStatus==='deface'){overrides[pmSelIdx]='deface';pmSet.add(pmSelIdx);}
@@ -2361,7 +2390,7 @@ async function pmDoSubmit(){
     date:document.getElementById('pm-date').value,floor:r[6]||'',zone:r[5]||'',
     location:document.getElementById('pm-location').value,operator:op,
     machine_type:r[3]||'',machine_no:pmGetModel(),machine_id:r[0]||'',
-    asset_no:document.getElementById('pm-asset').value,size_btu:r[8]||'',
+    asset_no:document.getElementById('pm-asset').value,size_btu:r[8]||'',location_edited:(machineEditMap[String(r[0]).trim()]||{}).location||'',size_btu_edited:(machineEditMap[String(r[0]).trim()]||{}).sizeBtu||'',
     filter_size:document.getElementById('pm-filter-size').value,
     asset_has:assetHasYes?'มี':'ไม่มี',
     belt_no:document.getElementById('pm-belt-no').value,
@@ -2467,6 +2496,7 @@ function addUser(){
 }
 
 function initApp(){
+  applyMachineEdits(); // สถานที่ติดตั้ง/ขนาด BTU ที่เคยแก้ไว้ในเครื่องนี้
   const fsel=document.getElementById('floorSel');
   floorsSorted.forEach(fl=>{const o=document.createElement('option');o.value=fl;o.textContent='ชั้น '+fl;fsel.appendChild(o);});
   const zsel=document.getElementById('zoneSel');
