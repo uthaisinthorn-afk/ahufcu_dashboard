@@ -3126,28 +3126,72 @@ function pmBuildCheckSheetHtml(){
   Object.entries(ck.meas).forEach(([k,i])=>{check[i]=ba(k)||mark(i);});
   if(isFcu){const rt=pv('pm-room-temp'),ti=pv('pm-temp-in'),to=pv('pm-temp-out');
     check[5]=rt!=='-'?rt:mark(5); check[6]=(ti!=='-'||to!=='-')?('เข้า '+ti+' / ออก '+to):mark(6);}
-  const rows=ck.items.map((t,i)=>!pmItemInRound(i)?'':`<tr><td class="c">${i+1}</td><td>${t}</td><td class="c">${ck.rounds[i]}</td><td class="c">${std[i]||''}</td><td class="c v">${check[i]||mark(i)}</td></tr>`).join('');
-  const blank='<tr><td class="ln">&nbsp;</td></tr>';
-  const html=`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>Check Sheet–${id}</title><style>@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Sarabun',Arial,sans-serif;font-size:12px;color:#000;padding:9mm 13mm;}table{width:100%;border-collapse:collapse;}.top{text-align:right;margin-bottom:4px;}.ctr{font-size:17px;font-weight:700;color:#1F4E79;}.ttl{font-size:15px;font-weight:700;}.ttl span{font-weight:400;color:#555;}.frame{border:1.5px solid #000;}.info{padding:6px 8px;}.line{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px;flex-wrap:nowrap;}.line:last-child{margin-bottom:0;}.f{white-space:nowrap;}.f b{font-weight:600;}.u{border-bottom:1px solid #777;padding:0 6px;font-weight:600;color:#123a66;}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;text-align:center;line-height:11px;font-size:12px;margin-right:4px;vertical-align:-2px;}.hint{font-size:10.5px;}.list th{background:#eee;font-weight:600;border:1px solid #000;padding:3px 5px;}.list td{border:1px solid #000;padding:3.5px 6px;font-size:11.5px;}.c{text-align:center;}.v{font-weight:600;color:#123a66;white-space:nowrap;}.rm td{border:1px solid #000;border-top:none;padding:3px 6px;}.ln{height:21px;}.sig{margin-top:-1px;}.sig td,.sig th{border:1px solid #000;padding:3px 6px;font-size:11.5px;text-align:left;height:21px;}.sig th{text-align:center;font-weight:600;background:#eee;}.mut{color:#555;}.foot{margin-top:8px;}.foot td{border:1px solid #000;padding:3px 7px;font-size:11px;}.print-btn{position:fixed;bottom:18px;right:18px;background:#1F4E79;color:#fff;border:none;padding:11px 22px;border-radius:8px;cursor:pointer;font-family:'Sarabun',Arial;font-size:14px;}@media print{.print-btn{display:none!important;}@page{size:A4 portrait;margin:6mm;}}.ahu{padding:7mm 12mm;}.ahu .list td{padding:2px 6px;font-size:10.5px;}.ahu .ln{height:15px;}.ahu .sig td,.ahu .sig th{height:18px;padding:2px 6px;}.ahu .line{margin-bottom:3px;}</style></head><body class="${isFcu?'':'ahu'}">
-<div class="top">${ctr?`<div class="ctr">${ev(ctr)}</div>`:''}<div class="ttl">ใบรายการบำรุงรักษา : เครื่องส่งลมเย็น <span>/ ${unit}</span></div></div>
-<div class="frame"><div class="info">
-<div class="line"><span class="f"><b>อาคารภูมิสิริมังคลานุสรณ์ โรงพยาบาลจุฬาลงกรณ์ สภากาชาดไทย</b></span><span class="f"><b>วัน-เดือน-ปี</b> <span class="u">${dd}</span></span></div>
-<div class="line"><span class="f">${box(id[0]==='1')}อาคารรักษาพยาบาลรวม (PC)</span><span class="f">${box(id[0]==='2')}อาคารศูนย์ความเป็นเลิศ (EC)</span><span class="f"><b>ชั้นที่</b> <span class="u">${ev(r[6])||'-'}</span></span><span class="f"><b>โซน</b> <span class="u">${ev(r[5])||'-'}</span></span></div>
-<div class="line"><span class="f"><b>แผนก/ห้อง</b> <span class="u">${room}</span></span></div>
-<div class="line"><span class="f"><b>หมายเลขเครื่อง :</b> <span class="u">${ev(id)}</span></span><span class="f"><b>เลขครุภัณฑ์ :</b> <span class="u">${pv('pm-asset')}</span></span><span class="f"><b>ขนาด/กำลัง</b> <span class="u">${btu?btu.toLocaleString():'-'}</span> BTU/TON</span></div>
-<div class="line"><span class="f"><b>ขนาดฟิลเตอร์ :</b> <span class="u">${pv('pm-filter-size')}</span></span><span class="f"><b>เบอร์สายพาน :</b> <span class="u">${pv('pm-belt-no')}</span></span><span class="f"><b>ประเภทของงาน/รอบ :</b> ${box(true)}S : ทุก 6 เดือน</span></div>
-<div class="hint">ทำเครื่องหมาย ✓ ถ้าปกติ หรือทำเครื่องหมาย X ถ้าพบปัญหาหรือความผิดปกติพร้อมบันทึกลงในใบรายงาน หรือ - เมื่อไม่ตรวจสอบ</div>
-</div><table class="list"><thead><tr><th style="width:6%">ลำดับ</th><th style="width:57%">รายการตรวจสอบ-บำรุงรักษา</th><th style="width:6%">รอบ</th><th style="width:10%">ค่ามาตรฐาน</th><th style="width:21%">ค่าที่ตรวจสอบ</th></tr></thead><tbody>${rows}</tbody></table>
-<table class="rm"><tr><td><b>หมายเหตุ :</b> ${nt||'&nbsp;'}</td></tr>${blank}${blank}</table>
-<table class="sig"><tr><th style="width:34%">ผู้ปฏิบัติงาน</th><th style="width:36%">ผู้ควบคุมงาน</th><th style="width:30%">ผู้ใช้งาน / FMU</th></tr>
-<tr><td class="mut">บำรุงรักษาโดย - ช่างเทคนิค</td><td><b>ตรวจสอบโดย - วิศวกรอาวุโส</b></td><td class="mut">เจ้าหน้าที่ - ผู้รับบริการ</td></tr>
-<tr><td>ลงชื่อ : ${op}</td><td>ลงชื่อ :</td><td>ลงชื่อ :</td></tr>
-<tr><td>ลงที่ :</td><td>ลงที่ :</td><td></td></tr>
-<tr><td>วันที่ : ${dd}</td><td>วันที่ :</td><td>วันที่ :</td></tr>
-<tr><td><b>ตรวจสอบ - หัวหน้าช่างเทคนิค</b></td><td colspan="2" rowspan="3" style="vertical-align:top"><b>ความเห็นเพิ่มเติมอื่นๆ</b></td></tr>
-<tr><td>ลงชื่อ :</td></tr><tr><td>วันที่ :</td></tr></table></div>
-<table class="foot"><tr><td style="width:40%">อาคารภูมิสิริมังคลานุสรณ์ ร.พ.จุฬาลงกรณ์</td><td style="width:30%" class="c">หมายเลขเอกสาร</td><td style="width:20%" class="c">วันที่ประกาศใช้</td><td style="width:10%" class="c">หน้าที่</td></tr><tr><td>รายการบำรุงรักษา : เครื่องส่งลมเย็น</td><td class="c">${docNo}</td><td class="c">15 พ.ย. 2563</td><td class="c">1/1</td></tr></table>
-<button class="print-btn" onclick="window.print()">🖨️ พิมพ์</button></body></html>`;
+  const woNo='PM'+String(new Date().getFullYear()).slice(-2)+'-'+Math.floor(100000+Math.random()*900000);
+  const tdy=(dv?new Date(dv):new Date()).toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const roundTxt=pmRound||'S';
+  const rows2=ck.items.map((t,i)=>!pmItemInRound(i)?'':`<tr style="background:${i%2?'#f7f9fc':'#fff'}"><td class="c">${i+1}</td><td>${t}</td><td class="c">${ck.rounds[i]}</td><td class="c">${std[i]||'—'}</td><td class="c v">${check[i]||mark(i)}</td></tr>`).join('');
+  const lc=(l,v)=>`<div class="info-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`;
+  const html=`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>Check Sheet–${id}</title><style>@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+body{font-family:"Sarabun","TH Sarabun New",Arial,sans-serif;font-size:13px;margin:0;background:#f0f0f0;color:#000;}
+.page{width:210mm;min-height:297mm;margin:10px auto;padding:12mm 14mm;box-sizing:border-box;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15);}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.top-hospital{font-size:11.5px;color:#333;line-height:1.5;}
+.wo-badge{border:1.5px solid #1F4E79;padding:4px 12px;font-size:12px;font-weight:bold;color:#1F4E79;border-radius:3px;}
+.doc-title{text-align:center;font-size:19px;font-weight:bold;border:2px solid #1F4E79;padding:6px;margin-bottom:8px;color:#1F4E79;letter-spacing:1px;}
+.info-wrap{display:grid;grid-template-columns:1fr 1fr;border:1px solid #777;margin-bottom:8px;}
+.info-col{padding:7px 12px;}.info-col:first-child{border-right:1px solid #777;}
+.info-row{display:flex;align-items:flex-end;margin-bottom:4px;font-size:12px;}
+.lbl{font-weight:bold;width:115px;flex-shrink:0;color:#1F4E79;}
+.val{flex:1;border-bottom:1px solid #aaa;min-height:17px;padding-bottom:1px;padding-left:4px;}
+.time-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px;}
+.time-table th{background:#2E75B6;color:#fff;border:1px solid #555;padding:5px;text-align:center;}
+.time-table td{border:1px solid #555;padding:7px 5px;text-align:center;}
+.chk-title{background:#1F4E79;color:#fff;font-weight:bold;padding:5px 10px;font-size:13px;}
+table.chk{width:100%;border-collapse:collapse;font-size:12px;}
+table.chk th{background:#2E75B6;color:#fff;border:1px solid #555;padding:5px 6px;text-align:center;}
+table.chk td{border:1px solid #555;padding:4px 6px;vertical-align:middle;}
+table.chk td.c{text-align:center;}table.chk td.v{font-weight:600;color:#123a66;white-space:nowrap;}
+.summary-lbl{font-weight:bold;margin:8px 0 3px;}.summary-box{border:1px solid #555;min-height:60px;padding:6px;margin-bottom:10px;font-size:12px;}
+.sign-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.sign-card{border:1px solid #555;padding:8px 12px;text-align:center;}
+.sign-label{font-size:12px;font-weight:bold;color:#1F4E79;margin-bottom:28px;}
+.sign-line{border-top:1px solid #333;margin:0 10px 5px;}.sign-name{font-size:11px;color:#555;}
+.doc-foot{margin-top:8px;font-size:10px;color:#666;text-align:right;}
+.print-btn{position:fixed;bottom:18px;right:18px;background:#1F4E79;color:#fff;border:none;padding:12px 22px;font-size:14px;border-radius:8px;cursor:pointer;font-family:"Sarabun",Arial;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:9999;}
+@media print{.print-btn{display:none!important;}.page{margin:0;box-shadow:none;padding:8mm 10mm;}@page{size:A4 portrait;margin:6mm;}}
+</style></head><body><div class="page">
+<div class="top-bar"><div class="top-hospital">อาคารภูมิสิริมังคลานุสรณ์<br>โรงพยาบาลจุฬาลงกรณ์  สภากาชาดไทย${ctr?'<br><b>'+ev(ctr)+'</b>':''}</div><div class="wo-badge">${woNo}</div></div>
+<div class="doc-title">ใบสั่งงาน PM</div>
+<div class="info-wrap"><div class="info-col">
+${lc(isFcu?'Fan Coil Unit :':'Air Handling Unit :',ev(id))}
+${lc('สถานที่ :',(id[0]==='1'?'อาคารรักษาพยาบาลรวม (PC)':id[0]==='2'?'อาคารศูนย์ความเป็นเลิศ (EC)':'')+' ชั้น '+(ev(r[6])||'-')+' / โซน '+(ev(r[5])||'-'))}
+${lc('ชั้น/ห้อง :',room)}
+${lc('เครื่องจักร :',unit+' '+ev(id))}
+${lc('เลขครุภัณฑ์ :',pv('pm-asset'))}
+${lc('ขนาด/กำลัง :',(btu?btu.toLocaleString():'-')+' BTU/hr')}
+</div><div class="info-col">
+${lc('เลขที่ใบสั่งงาน :',woNo)}
+${lc('วันที่สั่งงาน :',tdy)}
+${lc('วันที่กำหนด :',tdy)}
+${lc('ขนาดฟิลเตอร์ :',pv('pm-filter-size'))}
+${lc('เบอร์สายพาน :',pv('pm-belt-no'))}
+${lc('ชื่อของ PM :','Preventive Maintenance')}
+${lc('รอบ PM :',ev(roundTxt))}
+</div></div>
+<table class="time-table"><tr><th>วันที่แผน PM</th><th>แผนเสร็จงาน</th><th>รวมเวลา รวมผล (ชั่วโมง)</th><th>ผู้รับผิดชอบ</th></tr>
+<tr><td>${tdy}</td><td>${tdy}</td><td>0.00</td><td>${op}</td></tr>
+<tr><th>วันที่ทำจริง</th><th>เวลาเริ่มจริง</th><th>รวมเวลา ทำงานจริง (ชั่วโมง)</th><th>ผู้ปฏิบัติงานจริง</th></tr>
+<tr><td style="height:22px;"></td><td></td><td></td><td></td></tr></table>
+<div class="chk-title">รายการตรวจสอบ</div>
+<table class="chk"><thead><tr><th style="width:36px;">ลำดับ</th><th>รายการตรวจสอบ-บำรุงรักษา</th><th style="width:44px;">รอบ</th><th style="width:78px;">ค่ามาตรฐาน</th><th style="width:130px;">ค่าที่ตรวจสอบ</th></tr></thead><tbody>${rows2}</tbody></table>
+<div class="summary-lbl">สรุปการทำงาน / หมายเหตุ</div><div class="summary-box">${nt}</div>
+<div class="sign-grid">
+<div class="sign-card"><div class="sign-label">ผู้ปฏิบัติงาน</div><div class="sign-line"></div><div class="sign-name">${op?'('+op+')':'(…………………………………)'}</div><div class="sign-name">วันที่ : ${dd}</div></div>
+<div class="sign-card"><div class="sign-label">ผู้ตรวจสอบ</div><div class="sign-line"></div><div class="sign-name">(…………………………………)</div><div class="sign-name">วิศวกร STB</div></div>
+<div class="sign-card"><div class="sign-label">ผู้ตรวจทาน</div><div class="sign-line"></div><div class="sign-name">(…………………………………)</div><div class="sign-name">PCSM</div></div>
+</div>
+<div class="doc-foot">เอกสารเลขที่ ${docNo} · วันที่ประกาศใช้ 15 พ.ย. 2563</div></div>
+<button class="print-btn" onclick="window.print()">🖨️ พิมพ์ Check Sheet</button></body></html>`;
   return html;
 }
 function pmPrintCheckSheet(){
@@ -3162,7 +3206,7 @@ async function pmHtmlToPdf(html){
   f.style.cssText='position:fixed;left:-9999px;top:0;width:794px;height:1123px;border:0';
   document.body.appendChild(f);
   try{
-    const doc=f.contentDocument;doc.open();doc.write(html);doc.close();
+    const doc=f.contentDocument;doc.open();doc.write(html.replace('</head>','<style>body{background:#fff!important}.page{margin:0!important;box-shadow:none!important;width:100%!important;min-height:0!important;padding:10mm 12mm!important}</style></head>'));doc.close();
     await new Promise(res=>{if(doc.readyState==='complete')res();else f.onload=res;});
     await doc.fonts.ready;
     const canvas=await html2canvas(doc.body,{scale:2,windowWidth:794,backgroundColor:'#ffffff',ignoreElements:el=>el.classList.contains('print-btn')});
