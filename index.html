@@ -246,6 +246,13 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
 .pm-photo-btn{flex:1;padding:9px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#c0b8e0;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .pm-photo-btn:hover{border-color:#a78bfa;color:#a78bfa}
 .pm-photo-btn .btn-ico{font-size:18px}
+.pm-photo-card.pm-mph{display:flex;align-items:center;gap:6px;margin-top:5px;padding:5px 7px;border-radius:8px}
+.pm-mph .pm-mph-lbl{flex:1;font-size:11px;color:#9fb0c8;min-width:0}
+.pm-mph .pm-photo-btn{flex:none;padding:4px 10px;border-radius:7px}
+.pm-mph .pm-photo-btn .btn-ico{font-size:16px}
+.pm-mph .pm-photo-thumb{width:34px;height:34px;border-radius:6px;order:-1}
+.pm-photo-card.pm-mph.has-img{border-color:rgba(126,232,160,.55);background:rgba(126,232,160,.07)}
+.pm-photo-card.pm-mph.has-img .pm-mph-lbl{color:#7ee8a0}
 .pm-photo-status{font-size:11px;color:#8a7ab0;margin-top:4px;min-height:16px}
 .pm-photo-status.done{color:#a78bfa}
 .login-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999}
@@ -769,7 +776,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
         <button class="pm-st-btn rnd" data-pmround="M"><span class="pm-si">🅼</span>รอบ M<br><span style="font-size:9px;opacity:.7">1 เดือน</span></button>
         <button class="pm-st-btn rnd" data-pmround="S"><span class="pm-si">🆂</span>รอบ S<br><span style="font-size:9px;opacity:.7">6 เดือน</span></button>
       </div>
-      <div style="font-size:10.5px;color:#6a7a90;margin-top:6px" id="pm-round-hint">รอบ S (6 เดือน) — ต้องกรอกค่าแรงลม/กระแส/อุณหภูมิด้วย</div>
+      <div style="font-size:10.5px;color:#6a7a90;margin-top:6px" id="pm-round-hint">รอบ S (6 เดือน) — ต้องกรอกค่าที่วัดได้ทุกช่อง</div>
     </div>
     <hr class="pm-divider">
     <div class="pm-section"><label>สถานะการดำเนินงาน</label>
@@ -800,6 +807,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
       <div class="pm-row2" style="margin-top:7px">
         <div><label style="font-size:11px;opacity:.8">🌡️ อุณหภูมิ (°C) — ก่อนล้าง</label><input class="pm-input pm-meas" id="pm-temp-before" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 18.5" autocomplete="off" oninput="pmCheckThresholds()"></div>
         <div><label style="font-size:11px;opacity:.8">🌡️ อุณหภูมิ (°C) — หลังล้าง</label><input class="pm-input pm-meas" id="pm-temp-after" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 16.0" autocomplete="off" oninput="pmCheckThresholds()"></div>
+      </div>
+      <div class="pm-row2" style="margin-top:7px">
+        <div><label style="font-size:11px;opacity:.8">🏠 อุณหภูมิในห้อง (°C)</label><input class="pm-input pm-meas" id="pm-room-temp" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 24.5" autocomplete="off"></div>
+        <div></div>
+      </div>
+      <div class="pm-row2" style="margin-top:7px">
+        <div><label style="font-size:11px;opacity:.8">🌬️ ลมเย็นด้านเข้า (ลมกลับ) °C</label><input class="pm-input pm-meas" id="pm-temp-in" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 24.0" autocomplete="off"></div>
+        <div><label style="font-size:11px;opacity:.8">❄️ ลมเย็นด้านออก (ลมจ่าย) °C</label><input class="pm-input pm-meas" id="pm-temp-out" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 15.5" autocomplete="off"></div>
       </div>
       <div class="pm-warn-box" id="pm-warn-box" style="display:none;margin-top:8px"></div>
     </div>
@@ -1519,6 +1534,7 @@ function pmSaveDraft(){
     air_before:g('pm-air-before'),air_after:g('pm-air-after'),
     amp_before:g('pm-amp-before'),amp_after:g('pm-amp-after'),
     temp_before:g('pm-temp-before'),temp_after:g('pm-temp-after'),
+    room_temp:g('pm-room-temp'),temp_in:g('pm-temp-in'),temp_out:g('pm-temp-out'),
     operator:g('pm-operator'),date:g('pm-date'),asset:g('pm-asset'),location:g('pm-location'),sizeBtu:g('pm-size-val'),
     assetHas:(document.getElementById('pm-asset-has-yes')&&document.getElementById('pm-asset-has-yes').checked)?'yes':(document.getElementById('pm-asset-has-no')&&document.getElementById('pm-asset-has-no').checked)?'no':'',
     beltNo:g('pm-belt-no'),valve:pmGetValveStatus(),
@@ -1527,7 +1543,7 @@ function pmSaveDraft(){
   };
   const isEmpty=!draft.valve&&!draft.status&&!draft.note&&!draft.unavailReason&&
     !draft.air_before&&!draft.air_after&&!draft.amp_before&&!draft.amp_after&&
-    !draft.temp_before&&!draft.temp_after&&
+    !draft.temp_before&&!draft.temp_after&&!draft.room_temp&&!draft.temp_in&&!draft.temp_out&&
     !draft.checklist.some(Boolean)&&!draft.deface.some(Boolean);
   if(isEmpty){delete pmDraftMap[mid];}else{pmDraftMap[mid]=draft;}
   savePmDraftMap();
@@ -1537,7 +1553,7 @@ function pmApplyDraft(draft){
   if(draft.round==='M'&&pmRound!=='M'){
     pmRound='M';
     document.querySelectorAll('.pm-st-btn.rnd').forEach(b=>b.classList.toggle('sel',b.dataset.pmround==='M'));
-    document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS.M+' — ไม่ต้องกรอกค่าแรงลม/กระแส/อุณหภูมิ เพื่อความรวดเร็ว';
+    document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS.M+' — ต้องกรอกค่าที่วัดได้ทุกช่อง';
     pmRenderChecklist();
   }
   // draft เก่าก่อนเปลี่ยนเป็น 13 รายการ ลำดับไม่ตรงกัน จึงไม่นำ checklist มาใช้
@@ -1556,11 +1572,11 @@ function pmApplyDraft(draft){
     const dtBtn=document.getElementById('pm-doctrack-btn');if(dtBtn)dtBtn.style.display=(pmStatus==='broken'||pmStatus==='order')?'block':'none';
   }
   const measureSec=document.getElementById('pm-measure-section');
-  if(measureSec)measureSec.style.display=(pmStatus==='unavailable'||pmRound==='M')?'none':'block';
+  if(measureSec)measureSec.style.display=(pmStatus==='unavailable')?'none':'block';
   (draft.deface||[]).forEach((checked,i0)=>{const el=document.getElementById('pm-df'+(i0+1));if(el)el.checked=checked;});
   const unavailEl=document.getElementById('pm-unavail-reason');if(unavailEl)unavailEl.value=draft.unavailReason||'';
   const noteEl=document.getElementById('pm-note');if(noteEl)noteEl.value=draft.note||'';
-  ['air_before','air_after','amp_before','amp_after','temp_before','temp_after'].forEach(k=>{
+  ['air_before','air_after','amp_before','amp_after','temp_before','temp_after','room_temp','temp_in','temp_out'].forEach(k=>{
     const id='pm-'+k.replace('_','-');const el=document.getElementById(id);if(el)el.value=draft[k]||'';
   });
   if(typeof pmCheckThresholds==='function'&&pmSelIdx!==null)pmCheckThresholds();
@@ -1593,7 +1609,30 @@ function pmClearDraft(machineId){
 let filter={floor:'',zone:'',type:'',status:'all',search:''};
 let selIdx=null,selModalStatus=null,pmMode=false,pmActive=false,pmFloor='',pmZone='';
 let pmStatus=null,pmSelIdx=null;
-const pmPhotos=[null,null,null,null,null,null];
+// ช่อง 0-5 = รูปทั่วไป · ช่อง 6-11 = รูปหน้าจอ/เครื่องวัด ของค่าที่วัดได้ (แรงลม/กระแส/อุณหภูมิ × ก่อนล้าง/หลังล้าง)
+const pmPhotos=[null,null,null,null,null,null,null,null,null,null,null,null];
+const PM_MEAS_PHOTO_SLOTS=[
+  ['pm-air-before',6,'แรงลม ก่อนล้าง'],['pm-air-after',7,'แรงลม หลังล้าง'],
+  ['pm-amp-before',8,'กระแส ก่อนล้าง'],['pm-amp-after',9,'กระแส หลังล้าง'],
+  ['pm-temp-before',10,'อุณหภูมิ ก่อนล้าง'],['pm-temp-after',11,'อุณหภูมิ หลังล้าง']
+];
+// สร้างปุ่มแนบรูปใต้ช่องกรอกค่าแต่ละช่อง (ใช้ระบบรูปเดิม: บีบอัด/แสดงตัวอย่าง/ลบ)
+function pmInjectMeasPhotos(){
+  PM_MEAS_PHOTO_SLOTS.forEach(([inpId,idx,label])=>{
+    const inp=document.getElementById(inpId);
+    if(!inp||document.getElementById('slot-'+idx))return;
+    const d=document.createElement('div');
+    d.className='pm-photo-card pm-mph';d.id='slot-'+idx;
+    d.innerHTML='<img class="pm-photo-thumb" id="preview-'+idx+'" alt="">'+
+      '<span class="pm-mph-lbl">📎 รูป'+label+'</span>'+
+      '<button type="button" class="pm-photo-btn" data-action="cam" data-idx="'+idx+'" title="ถ่ายรูป"><span class="btn-ico">📷</span></button>'+
+      '<button type="button" class="pm-photo-btn" data-action="gal" data-idx="'+idx+'" title="เลือกรูปจากเครื่อง"><span class="btn-ico">🖼</span></button>'+
+      '<button type="button" class="card-del" data-slot="'+idx+'" title="ลบรูป">🗑</button>'+
+      '<input type="file" id="pm-cam-'+idx+'" accept="image/*" capture="environment" style="display:none">'+
+      '<input type="file" id="pm-gal-'+idx+'" accept="image/*" style="display:none">';
+    inp.parentElement.appendChild(d);
+  });
+}
 
 function getStatus(i){if(overrides[i]!==undefined)return overrides[i];const v=RAW[i][2];return v===1?'ok':v===2?'broken':v===4?'reschedule':'unknown';}
 function isInPM(i){return pmSet.has(i);}
@@ -2012,7 +2051,7 @@ function openPMPanel(i){
   document.querySelector('.pm-st-btn.rnd[data-pmround="S"]').classList.add('sel');
   ['pm-print-btn','pm-breakdown-btn','pm-doctrack-btn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});
   document.getElementById('pm-chk-section').style.display='none';
-  document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS.S+' — ต้องกรอกค่าแรงลม/กระแส/อุณหภูมิด้วย';
+  document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS.S+' — ต้องกรอกค่าที่วัดได้ทุกช่อง';
   const measureSecInit=document.getElementById('pm-measure-section');if(measureSecInit)measureSecInit.style.display='block';
   const unavailSecInit=document.getElementById('pm-unavail-section');if(unavailSecInit)unavailSecInit.style.display='none';
   const unavailReasonInit=document.getElementById('pm-unavail-reason');if(unavailReasonInit)unavailReasonInit.value='';
@@ -2022,7 +2061,7 @@ function openPMPanel(i){
   [1,2,3,4,5].forEach(n=>{const el=document.getElementById('pm-df'+n);if(el)el.checked=false;});
   const cAll=document.getElementById('pm-c-all');if(cAll)cAll.checked=false;
   document.getElementById('pm-note').value='';
-  ['pm-air-before','pm-air-after','pm-amp-before','pm-amp-after','pm-temp-before','pm-temp-after'].forEach(id=>{
+  ['pm-air-before','pm-air-after','pm-amp-before','pm-amp-after','pm-temp-before','pm-temp-after','pm-room-temp','pm-temp-in','pm-temp-out'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
   document.querySelector('.pm-st-btn.br').classList.remove('warn');
@@ -2059,7 +2098,7 @@ function pmGetModel(){
 // ── รายการตรวจตามรอบ PM — M สั้นสุด (ไม่รวมค่าที่วัดได้), Q เพิ่มรายละเอียด, S เพิ่มล้างคอยล์เย็น ──
 // รายการ Check Sheet แยกตามประเภทเครื่อง · rounds = รอบของแต่ละข้อ · meas = ข้อที่ใช้ค่าก่อน/หลังล้างจากฟอร์ม (index เริ่ม 0)
 const PM_CHECK={
-  FCU:{rounds:'MMMMQQQQQSSSS',items:['ทำความสะอาดหน้าช่องตะแกรงเป่าลมเย็นและตัวเครื่อง','ตรวจสอบวาล์วเปิด-ปิด น้ำเย็น (Motor Drive)','ตรวจสอบระบบท่อน้ำเย็นและการรั่วไหลของน้ำเย็น','ทำความสะอาดตัวกรองอากาศ ทำความสะอาดท่อน้ำทิ้ง และถาดน้ำทิ้ง','ตรวจเช็คสภาพฉนวนหุ้มท่อ','บันทึกอุณหภูมิอากาศในห้อง','บันทึกอุณหภูมิลมเย็น ก่อนล้าง / หลังล้าง','บันทึกแรงลม ก่อนล้าง / หลังล้าง (CFM)','บันทึกกระแสไฟฟ้าของมอเตอร์ ก่อนล้าง / หลังล้าง','ตรวจสอบชุดขับเคลื่อนวาล์วเปิด-ปิดของท่อน้ำเย็น ท่ออ่อน (ถ้ามี)','ตรวจสอบการทำงานของเทอร์โมสตัท','ตรวจสอบสภาพมอเตอร์และจุดสายไฟฟ้าของมอเตอร์','ล้างทำความสะอาดคอยล์เย็น ไส้กรองและระบายน้ำออกจากตัวเครื่องส่งลมเย็น'],
+  FCU:{rounds:'MMMMMMMQQQQSS',items:['ทำความสะอาดหน้าช่องตะแกรงเป่าลมเย็นและตัวเครื่อง','ตรวจสอบวาล์วเปิด-ปิด น้ำเย็น (Motor Drive)','ตรวจสอบระบบท่อน้ำเย็นและการรั่วไหลของน้ำเย็น','ทำความสะอาดตัวกรองอากาศ ทำความสะอาดท่อน้ำทิ้ง และถาดน้ำทิ้ง','ตรวจเช็คสภาพฉนวนหุ้มท่อ','บันทึกอุณหภูมิอากาศในห้อง','บันทึกอุณหภูมิลมเย็น ด้านเข้า / ด้านออก','บันทึกแรงลม ก่อนล้าง / หลังล้าง (CFM)','บันทึกกระแสไฟฟ้าของมอเตอร์ ก่อนล้าง / หลังล้าง','ตรวจสอบชุดขับเคลื่อนวาล์วเปิด-ปิดของท่อน้ำเย็น ท่ออ่อน (ถ้ามี)','ตรวจสอบการทำงานของเทอร์โมสตัท','ตรวจสอบสภาพมอเตอร์และจุดสายไฟฟ้าของมอเตอร์','ล้างทำความสะอาดคอยล์เย็น ไส้กรองและระบายน้ำออกจากตัวเครื่องส่งลมเย็น'],
        meas:{temp:6,air:7,amp:8},std:{5:'°C',6:'°C',7:'CFM',8:'A'},docNo:'BMSR-FM-MF-FCU-001.A'},
   AHU:{rounds:'MMMMMMMMMMMMQQQQQQQSSSSS',items:['ทำความสะอาดทั่วไป','ตรวจสอบวาล์วเปิด-ปิด น้ำเย็น (Motor Drive)','ตรวจสอบมอเตอร์และลูกปืน','ตรวจสอบทำงานของโซลินอยด์วาล์ว / มอเตอร์ขับวาล์วและการทำงานของวาล์วทั้งหมด','ตรวจสอบระบบท่อน้ำเย็นและการรั่วไหลของน้ำเย็น','ทำความสะอาดตัวกรองอากาศ ทำความสะอาดท่อน้ำทิ้งและถาดน้ำทิ้ง','ตรวจสอบการทำงานในสภาวะต่างๆ ในระบบอาคารอัตโนมัติ','ตรวจสอบการสื่อสารระหว่างอุปกรณ์ต่อพ่วงกับระบบอาคารอัตโนมัติและทำความสะอาด','ตรวจสอบหลอดไฟแสดงสถานะการทำงานตู้ควบคุม','ตรวจสอบมานอมิเตอร์ของแผ่นกรองอากาศ Pre-Filter','ตรวจสอบมานอมิเตอร์ของแผ่นกรองอากาศ Medium-Filter','ตรวจสอบมานอมิเตอร์ของแผ่นกรองอากาศ HEPA-Filter','บันทึกอุณหภูมิลมเย็น ก่อนล้าง / หลังล้าง','บันทึกอุณหภูมิน้ำเย็นด้านเข้า / ด้านออก','บันทึกแรงดันน้ำด้านเข้า / ด้านออก','บันทึกกระแสไฟฟ้าของมอเตอร์ ก่อนล้าง / หลังล้าง','ตรวจสอบชุดขับเคลื่อนวาล์วเปิด-ปิดของท่อน้ำเย็น ท่ออ่อน (ถ้าจำเป็น)','ล้างทำความสะอาดคอยล์เย็น ไส้กรองและระบายน้ำออกจากตัวเครื่องส่งลมเย็น','บันทึกแรงลม ก่อนล้าง / หลังล้าง (CFM)','ตรวจสอบการทำงานของเทอร์โมสตัท','ตรวจสอบสภาพมอเตอร์และสภาพของกล่องต่อสายไฟฟ้าของมอเตอร์','ตรวจสอบความเร็วรอบของมอเตอร์','ตรวจเช็คความตึงสายพาน ทำการปรับถ้าหย่อน หรือเปลี่ยนถ้าหมดอายุ','ตรวจสอบตู้ควบคุมการทำงานและขันกวดจุดต่อสายไฟฟ้าภายในตู้ (ถ้าหลวม)'],
        meas:{temp:12,amp:15,air:18},std:{12:'°C',13:'°C',15:'A',18:'CFM'},docNo:'-'}
@@ -2084,17 +2123,10 @@ function pmRenderChecklist(){
 function pmSelectRound(round){
   pmRound=round;
   document.querySelectorAll('.pm-st-btn.rnd').forEach(b=>b.classList.toggle('sel',b.dataset.pmround===round));
-  document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS[round]+(round==='M'?' — ไม่ต้องกรอกค่าแรงลม/กระแส/อุณหภูมิ เพื่อความรวดเร็ว':' — ต้องกรอกค่าแรงลม/กระแส/อุณหภูมิด้วย');
-  // รอบ M ไม่ต้องกรอกค่าที่วัดได้ (แรงลม/กระแส/อุณหภูมิ) เพื่อประหยัดเวลา — รอบ Q/S ยังคงไว้เหมือนเดิม
+  document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS[round]+' — ต้องกรอกค่าที่วัดได้ทุกช่อง';
+  // ทุกรอบ (M/Q/S) กรอกค่าที่วัดได้ครบทุกช่อง เพื่อลงใบสั่งงาน Cedar ข้อ 6-9
   const measureSec=document.getElementById('pm-measure-section');
-  if(measureSec)measureSec.style.display=(round==='M')?'none':'block';
-  if(round==='M'){
-    ['pm-air-before','pm-air-after','pm-amp-before','pm-amp-after','pm-temp-before','pm-temp-after'].forEach(id=>{
-      const el=document.getElementById(id);if(el)el.value='';
-    });
-    document.getElementById('pm-warn-box').style.display='none';
-    const brBtn=document.querySelector('.pm-st-btn.br');if(brBtn)brBtn.classList.remove('warn');
-  }
+  if(measureSec)measureSec.style.display=(pmStatus==='unavailable')?'none':'block';
   pmRenderChecklist();
   pmSaveDraft();
 }
@@ -2341,6 +2373,13 @@ async function pmDoSubmit(){
   } else if(pmStatus==='ok'&&!pmGetValveStatus()){
     showToast('กรุณาเลือกสถานะ Motor Drive (ข้อ 2)','warn');return;
   }
+  if(pmStatus==='ok'){
+    const need=[['pm-room-temp','อุณหภูมิในห้อง'],['pm-temp-in','ลมเย็นด้านเข้า'],['pm-temp-out','ลมเย็นด้านออก'],
+      ['pm-temp-before','อุณหภูมิก่อนล้าง'],['pm-temp-after','อุณหภูมิหลังล้าง'],['pm-air-before','แรงลมก่อนล้าง'],['pm-air-after','แรงลมหลังล้าง'],
+      ['pm-amp-before','กระแสก่อนล้าง'],['pm-amp-after','กระแสหลังล้าง']];
+    const miss=need.find(([id])=>!String((document.getElementById(id)||{}).value||'').trim());
+    if(miss){showToast('กรุณากรอกค่าที่วัดได้: '+miss[1],'warn');const el=document.getElementById(miss[0]);if(el)el.focus();return;}
+  }
   const btn=document.getElementById('pm-submit-btn');
   btn.textContent='⏳ กำลังบันทึก...';btn.disabled=true;
   if(pmSelIdx!==null){
@@ -2371,7 +2410,7 @@ async function pmDoSubmit(){
     // รอสั่งซื้ออะไหล่ = เครื่องใช้งานไม่ได้ (ชำรุด) + ติดป้าย ORDERING ผ่านชีต ORDER_LOG
     else if(pmStatus==='order'){overrides[pmSelIdx]='broken';pmSet.delete(pmSelIdx);pmSyncOrderLog(RAW[pmSelIdx][0]);}
     else{pmSet.add(pmSelIdx);}
-    const thWarnings=pmRound==='M'?[]:pmGetThresholdWarnings();
+    const thWarnings=pmGetThresholdWarnings();
     if(thWarnings.length){threshWarn[pmSelIdx]=true;}else{delete threshWarn[pmSelIdx];}
     saveThreshWarn();
     const hasDefaceTicks=pmStatus==='deface' && [1,2,3,4,5].some(n=>{const el=document.getElementById('pm-df'+n);return el&&el.checked;});
@@ -2402,13 +2441,18 @@ async function pmDoSubmit(){
     deface_reasons:pmStatus==='deface'?pmGetDefaceReasons():'-',
     unavailable_reason:pmStatus==='unavailable'?unavailReason:'-',
     remark:document.getElementById('pm-note').value,
-    air_before:pmRound==='M'?'':document.getElementById('pm-air-before').value,air_after:pmRound==='M'?'':document.getElementById('pm-air-after').value,
-    amp_before:pmRound==='M'?'':document.getElementById('pm-amp-before').value,amp_after:pmRound==='M'?'':document.getElementById('pm-amp-after').value,
-    temp_before:pmRound==='M'?'':document.getElementById('pm-temp-before').value,temp_after:pmRound==='M'?'':document.getElementById('pm-temp-after').value,
+    air_before:document.getElementById('pm-air-before').value,air_after:document.getElementById('pm-air-after').value,
+    amp_before:document.getElementById('pm-amp-before').value,amp_after:document.getElementById('pm-amp-after').value,
+    temp_before:document.getElementById('pm-temp-before').value,temp_after:document.getElementById('pm-temp-after').value,
+    room_temp:document.getElementById('pm-room-temp').value,temp_in:document.getElementById('pm-temp-in').value,temp_out:document.getElementById('pm-temp-out').value,
     // รูป 1-3: ใช้รูปเดิม = ส่งลิงก์เดิม (ไม่อัปโหลดซ้ำ) · รูปใหม่ = ส่งไฟล์รูป
     photo_machine:pmPhotoSaved[0]?'':(pmPhotos[0]||''),photo_asset:pmPhotoSaved[1]?'':(pmPhotos[1]||''),photo_location:pmPhotoSaved[2]?'':(pmPhotos[2]||''),
     photo_machine_url:pmPhotoSaved[0]?pmPhotoSaved[0].url:'',photo_asset_url:pmPhotoSaved[1]?pmPhotoSaved[1].url:'',photo_location_url:pmPhotoSaved[2]?pmPhotoSaved[2].url:'',
     photo_before:pmPhotos[3]||'',photo_after:pmPhotos[4]||'',
+    // รูปค่าที่วัดได้ (ช่อง 6-11): แรงลม/กระแส/อุณหภูมิ ก่อนล้าง-หลังล้าง
+    photo_air_before:pmPhotos[6]||'',photo_air_after:pmPhotos[7]||'',
+    photo_amp_before:pmPhotos[8]||'',photo_amp_after:pmPhotos[9]||'',
+    photo_temp_before:pmPhotos[10]||'',photo_temp_after:pmPhotos[11]||'',
     photo_extra:pmPhotoSaved[5]?'':(pmPhotos[5]||''),photo_extra_url:pmPhotoSaved[5]?pmPhotoSaved[5].url:''
   };
   const snap=pmPhotos.slice();   // รูปทั้ง 6 ช่อง (รวมรูปเดิม) สำหรับส่งเข้าระบบติดตามงาน
@@ -2611,7 +2655,7 @@ function initApp(){
       const unavailSec=document.getElementById('pm-unavail-section');
       if(unavailSec)unavailSec.style.display=pmStatus==='unavailable'?'block':'none';
       const measureSec=document.getElementById('pm-measure-section');
-      if(measureSec)measureSec.style.display=(pmStatus==='unavailable'||pmRound==='M')?'none':'block';
+      if(measureSec)measureSec.style.display=(pmStatus==='unavailable')?'none':'block';
       const printBtn=document.getElementById('pm-print-btn');
       const bdBtn=document.getElementById('pm-breakdown-btn');
       if(printBtn)printBtn.style.display=(pmStatus==='ok'||pmStatus==='broken'||pmStatus==='order')?'block':'none';
@@ -2623,6 +2667,7 @@ function initApp(){
   });
 
   // photo buttons
+  pmInjectMeasPhotos();
   document.querySelectorAll('#pm-panel .pm-photo-btn').forEach(btn=>{
     btn.addEventListener('click',function(){
       const idx=parseInt(this.dataset.idx);
@@ -3079,6 +3124,8 @@ function pmBuildCheckSheetHtml(){
   const ck=pmItems(),std=ck.std;
   const check={1:valve?(valve==='ใช้ได้'?'✓ ใช้ได้':'X ไม่ได้'):mark(1)};
   Object.entries(ck.meas).forEach(([k,i])=>{check[i]=ba(k)||mark(i);});
+  if(isFcu){const rt=pv('pm-room-temp'),ti=pv('pm-temp-in'),to=pv('pm-temp-out');
+    check[5]=rt!=='-'?rt:mark(5); check[6]=(ti!=='-'||to!=='-')?('เข้า '+ti+' / ออก '+to):mark(6);}
   const rows=ck.items.map((t,i)=>!pmItemInRound(i)?'':`<tr><td class="c">${i+1}</td><td>${t}</td><td class="c">${ck.rounds[i]}</td><td class="c">${std[i]||''}</td><td class="c v">${check[i]||mark(i)}</td></tr>`).join('');
   const blank='<tr><td class="ln">&nbsp;</td></tr>';
   const html=`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>Check Sheet–${id}</title><style>@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Sarabun',Arial,sans-serif;font-size:12px;color:#000;padding:9mm 13mm;}table{width:100%;border-collapse:collapse;}.top{text-align:right;margin-bottom:4px;}.ctr{font-size:17px;font-weight:700;color:#1F4E79;}.ttl{font-size:15px;font-weight:700;}.ttl span{font-weight:400;color:#555;}.frame{border:1.5px solid #000;}.info{padding:6px 8px;}.line{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px;flex-wrap:nowrap;}.line:last-child{margin-bottom:0;}.f{white-space:nowrap;}.f b{font-weight:600;}.u{border-bottom:1px solid #777;padding:0 6px;font-weight:600;color:#123a66;}.cb{display:inline-block;width:13px;height:13px;border:1px solid #000;text-align:center;line-height:11px;font-size:12px;margin-right:4px;vertical-align:-2px;}.hint{font-size:10.5px;}.list th{background:#eee;font-weight:600;border:1px solid #000;padding:3px 5px;}.list td{border:1px solid #000;padding:3.5px 6px;font-size:11.5px;}.c{text-align:center;}.v{font-weight:600;color:#123a66;white-space:nowrap;}.rm td{border:1px solid #000;border-top:none;padding:3px 6px;}.ln{height:21px;}.sig{margin-top:-1px;}.sig td,.sig th{border:1px solid #000;padding:3px 6px;font-size:11.5px;text-align:left;height:21px;}.sig th{text-align:center;font-weight:600;background:#eee;}.mut{color:#555;}.foot{margin-top:8px;}.foot td{border:1px solid #000;padding:3px 7px;font-size:11px;}.print-btn{position:fixed;bottom:18px;right:18px;background:#1F4E79;color:#fff;border:none;padding:11px 22px;border-radius:8px;cursor:pointer;font-family:'Sarabun',Arial;font-size:14px;}@media print{.print-btn{display:none!important;}@page{size:A4 portrait;margin:6mm;}}.ahu{padding:7mm 12mm;}.ahu .list td{padding:2px 6px;font-size:10.5px;}.ahu .ln{height:15px;}.ahu .sig td,.ahu .sig th{height:18px;padding:2px 6px;}.ahu .line{margin-bottom:3px;}</style></head><body class="${isFcu?'':'ahu'}">
