@@ -808,6 +808,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
         <div><label style="font-size:11px;opacity:.8">🌡️ อุณหภูมิ (°C) — ก่อนล้าง</label><input class="pm-input pm-meas" id="pm-temp-before" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 18.5" autocomplete="off" oninput="pmCheckThresholds()"></div>
         <div><label style="font-size:11px;opacity:.8">🌡️ อุณหภูมิ (°C) — หลังล้าง</label><input class="pm-input pm-meas" id="pm-temp-after" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 16.0" autocomplete="off" oninput="pmCheckThresholds()"></div>
       </div>
+      <div style="display:none"><!-- ตัดรายการ อุณหภูมิในห้อง / ลมเย็นด้านเข้า / ลมเย็นด้านออก ออกจากฟอร์ม (ซ่อนไว้ ไม่ต้องกรอก) -->
       <div class="pm-row2" style="margin-top:7px">
         <div><label style="font-size:11px;opacity:.8">🏠 อุณหภูมิในห้อง (°C)</label><input class="pm-input pm-meas" id="pm-room-temp" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 24.5" autocomplete="off"></div>
         <div></div>
@@ -815,6 +816,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min
       <div class="pm-row2" style="margin-top:7px">
         <div><label style="font-size:11px;opacity:.8">🌬️ ลมเย็นด้านเข้า (ลมกลับ) °C</label><input class="pm-input pm-meas" id="pm-temp-in" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 24.0" autocomplete="off"></div>
         <div><label style="font-size:11px;opacity:.8">❄️ ลมเย็นด้านออก (ลมจ่าย) °C</label><input class="pm-input pm-meas" id="pm-temp-out" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="เช่น 15.5" autocomplete="off"></div>
+      </div>
       </div>
       <div class="pm-warn-box" id="pm-warn-box" style="display:none;margin-top:8px"></div>
     </div>
@@ -2374,8 +2376,7 @@ async function pmDoSubmit(){
     showToast('กรุณาเลือกสถานะ Motor Drive (ข้อ 2)','warn');return;
   }
   if(pmStatus==='ok'){
-    const need=[['pm-room-temp','อุณหภูมิในห้อง'],['pm-temp-in','ลมเย็นด้านเข้า'],['pm-temp-out','ลมเย็นด้านออก'],
-      ['pm-temp-before','อุณหภูมิก่อนล้าง'],['pm-temp-after','อุณหภูมิหลังล้าง'],['pm-air-before','แรงลมก่อนล้าง'],['pm-air-after','แรงลมหลังล้าง'],
+    const need=[['pm-temp-before','อุณหภูมิก่อนล้าง'],['pm-temp-after','อุณหภูมิหลังล้าง'],['pm-air-before','แรงลมก่อนล้าง'],['pm-air-after','แรงลมหลังล้าง'],
       ['pm-amp-before','กระแสก่อนล้าง'],['pm-amp-after','กระแสหลังล้าง']];
     const miss=need.find(([id])=>!String((document.getElementById(id)||{}).value||'').trim());
     if(miss){showToast('กรุณากรอกค่าที่วัดได้: '+miss[1],'warn');const el=document.getElementById(miss[0]);if(el)el.focus();return;}
