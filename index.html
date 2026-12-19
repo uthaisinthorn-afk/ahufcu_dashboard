@@ -1572,6 +1572,7 @@ function pmApplyDraft(draft){
     const unavailSec=document.getElementById('pm-unavail-section');if(unavailSec)unavailSec.style.display=pmStatus==='unavailable'?'block':'none';
     const printBtn=document.getElementById('pm-print-btn');if(printBtn)printBtn.style.display=(pmStatus==='ok'||pmStatus==='broken'||pmStatus==='order')?'block':'none';
     const bdBtn=document.getElementById('pm-breakdown-btn');if(bdBtn)bdBtn.style.display=(pmStatus==='broken'||pmStatus==='order')?'block':'none';
+    const locBtn2=document.getElementById('pm-locsheet-btn');if(locBtn2)locBtn2.style.display=(pmStatus==='ok'||pmStatus==='broken'||pmStatus==='order')?'block':'none';
     const dtBtn=document.getElementById('pm-doctrack-btn');if(dtBtn)dtBtn.style.display=(pmStatus==='broken'||pmStatus==='order')?'block':'none';
   }
   const measureSec=document.getElementById('pm-measure-section');
@@ -2052,7 +2053,7 @@ function openPMPanel(i){
   document.querySelectorAll('.pm-st-btn').forEach(b=>b.classList.remove('sel'));
   pmStatus=null;pmRound='S';
   document.querySelector('.pm-st-btn.rnd[data-pmround="S"]').classList.add('sel');
-  ['pm-print-btn','pm-breakdown-btn','pm-doctrack-btn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});
+  ['pm-print-btn','pm-breakdown-btn','pm-locsheet-btn','pm-doctrack-btn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});
   document.getElementById('pm-chk-section').style.display='none';
   document.getElementById('pm-round-hint').textContent=PM_ROUND_LABELS.S+' — ต้องกรอกค่าที่วัดได้ทุกช่อง';
   const measureSecInit=document.getElementById('pm-measure-section');if(measureSecInit)measureSecInit.style.display='block';
@@ -2662,6 +2663,8 @@ function initApp(){
       const bdBtn=document.getElementById('pm-breakdown-btn');
       if(printBtn)printBtn.style.display=(pmStatus==='ok'||pmStatus==='broken'||pmStatus==='order')?'block':'none';
       if(bdBtn)bdBtn.style.display=(pmStatus==='broken'||pmStatus==='order')?'block':'none';
+      const locBtn=document.getElementById('pm-locsheet-btn');
+      if(locBtn)locBtn.style.display=(pmStatus==='ok'||pmStatus==='broken'||pmStatus==='order')?'block':'none';
       const dtBtn=document.getElementById('pm-doctrack-btn');
       if(dtBtn)dtBtn.style.display=(pmStatus==='broken'||pmStatus==='order')?'block':'none';
       pmSaveDraft();
